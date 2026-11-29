@@ -8,9 +8,19 @@ use Illuminate\Http\Request;
 
 class CustomerController extends Controller
 {
+    // 1. Listar todos los clientes de la empresa (para el modal Directorio)
+    public function index(Request $request)
+    {
+        $customers = Customer::where('company_id', $request->user()->company_id)
+            ->orderBy('name', 'asc')
+            ->get();
+
+        return response()->json($customers);
+    }
+
+    // 2. Buscar un cliente específico por Cédula/RIF
     public function search($document_id)
     {
-        // Busca el cliente que coincida con la cédula/RIF y que pertenezca a la misma empresa
         $customer = Customer::where('document_id', $document_id)
             ->where('company_id', request()->user()->company_id)
             ->first();

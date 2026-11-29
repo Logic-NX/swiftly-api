@@ -7,21 +7,25 @@ use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\SaleController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\AiReceiptController;
+use App\Http\Controllers\Api\CustomerController; // <--- ESTO FALTABA
 use App\Http\Controllers\CreditController;
+use App\Http\Controllers\PurchaseController;
 
 // RUTAS PÚBLICAS (No requieren llave)
 Route::post('/login', [AuthController::class, 'login']);
 
 // RUTAS PROTEGIDAS (Requieren Token de Sanctum)
 Route::middleware('auth:sanctum')->group(function () {
-    
     Route::get('/categories', [CategoryController::class, 'index']);
     Route::get('/products', [ProductController::class, 'index']);
     Route::post('/sales', [SaleController::class, 'store']);
     Route::get('/dashboard/stats', [DashboardController::class, 'getStats']);
     Route::post('/logout', [AuthController::class, 'logout']);
-    Route::get('/customers/search/{document_id}', [App\Http\Controllers\Api\CustomerController::class, 'search']);
-    Route::post('/purchases', [App\Http\Controllers\PurchaseController::class, 'store']);
+    
+    Route::get('/customers', [CustomerController::class, 'index']);
+    Route::get('/customers/search/{document_id}', [CustomerController::class, 'search']);
+    
+    Route::post('/purchases', [PurchaseController::class, 'store']);
     Route::post('/ai/scan-receipt', [AiReceiptController::class, 'scan']);
     Route::get('/credits', [CreditController::class, 'index']);
     Route::post('/credits/{id}/payments', [CreditController::class, 'storePayment']);
