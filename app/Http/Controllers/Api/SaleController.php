@@ -49,6 +49,16 @@ class SaleController extends Controller
             'payments.*.sender' => ['nullable', 'string', 'max:120'],
         ]);
 
+        $hasOpenRegister = \App\Models\CashRegister::where('company_id', $request->user()->company_id)
+    ->where('status', 'open')
+    ->exists();
+
+if (!$hasOpenRegister) {
+    return response()->json([
+        'error' => 'La caja está cerrada. Debes abrir caja antes de facturar.'
+    ], 422);
+}
+
         // Iniciamos la transacción: "o se guarda TODO bien, o no se guarda NADA"
         DB::beginTransaction();
 

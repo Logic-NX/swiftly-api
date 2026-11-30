@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\AiReceiptController;
 use App\Http\Controllers\Api\CustomerController; // <--- ESTO FALTABA
 use App\Http\Controllers\CreditController;
 use App\Http\Controllers\PurchaseController;
+use App\Http\Controllers\Api\CashRegisterController;
 
 // RUTAS PÚBLICAS (No requieren llave)
 Route::post('/login', [AuthController::class, 'login']);
@@ -29,4 +30,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/ai/scan-receipt', [AiReceiptController::class, 'scan']);
     Route::get('/credits', [CreditController::class, 'index']);
     Route::post('/credits/{id}/payments', [CreditController::class, 'storePayment']);
+
+    Route::get('/cash-register/current', [CashRegisterController::class, 'current']);
+    Route::post('/cash-register/open', [CashRegisterController::class, 'open']);
+    Route::post('/cash-register/close', [CashRegisterController::class, 'close']);
+    Route::get('/cash-register/history', [CashRegisterController::class, 'history']);
 });
