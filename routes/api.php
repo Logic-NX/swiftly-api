@@ -11,6 +11,8 @@ use App\Http\Controllers\Api\CustomerController; // <--- ESTO FALTABA
 use App\Http\Controllers\CreditController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\Api\CashRegisterController;
+use App\Http\Controllers\Api\WebAuthnController;
+use Illuminate\Session\Middleware\StartSession;
 
 // RUTAS PÚBLICAS (No requieren llave)
 Route::post('/login', [AuthController::class, 'login']);
@@ -35,4 +37,17 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/cash-register/open', [CashRegisterController::class, 'open']);
     Route::post('/cash-register/close', [CashRegisterController::class, 'close']);
     Route::get('/cash-register/history', [CashRegisterController::class, 'history']);
+});
+// --- BIOMÉTRICO (WEBAUTHN / PASSKEYS) ---
+Route::middleware([StartSession::class])->group(function () {
+    // Login biométrico (público)
+    Route::post('/webauthn/login/options', [WebAuthnController::class, 'loginOptions']);
+    Route::post('/webauthn/login', [WebAuthnController::class, 'login']);
+
+    // Registro y estado (requiere estar logueado con Sanctum)
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::get('/webauthn/status', [WebAuthnController::class, 'status']);
+        Route::post('/webauthn/register/options', [WebAuthnController::class, 'registerOptions']);
+        Route::post('/webauthn/register', [WebAuthnController::class, 'register']);
+    });
 });
