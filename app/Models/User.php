@@ -19,7 +19,11 @@ class User extends Authenticatable implements PasskeyUser
         'email',
         'password',
         'company_id',
-        'role'
+        'role',
+        'document_id',
+        'phone',
+        'address',
+        'avatar',
     ];
 
     protected $hidden = [

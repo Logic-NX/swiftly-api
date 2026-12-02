@@ -13,17 +13,22 @@ use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\Api\CashRegisterController;
 use App\Http\Controllers\Api\WebAuthnController;
 use Illuminate\Session\Middleware\StartSession;
+use App\Http\Controllers\Api\ProfileController;
+use Illuminate\Http\Request;
 
 // RUTAS PÚBLICAS (No requieren llave)
 Route::post('/login', [AuthController::class, 'login']);
 
 // RUTAS PROTEGIDAS (Requieren Token de Sanctum)
 Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/user', fn (Request $request) => $request->user());
     Route::get('/categories', [CategoryController::class, 'index']);
     Route::get('/products', [ProductController::class, 'index']);
     Route::post('/sales', [SaleController::class, 'store']);
     Route::get('/dashboard/stats', [DashboardController::class, 'getStats']);
     Route::post('/logout', [AuthController::class, 'logout']);
+
+    Route::put('/profile', [ProfileController::class, 'update']);
     
     Route::get('/customers', [CustomerController::class, 'index']);
     Route::get('/customers/search/{document_id}', [CustomerController::class, 'search']);
@@ -49,5 +54,7 @@ Route::middleware([StartSession::class])->group(function () {
         Route::get('/webauthn/status', [WebAuthnController::class, 'status']);
         Route::post('/webauthn/register/options', [WebAuthnController::class, 'registerOptions']);
         Route::post('/webauthn/register', [WebAuthnController::class, 'register']);
+        Route::get('/webauthn/passkeys', [WebAuthnController::class, 'index']);
+        Route::delete('/webauthn/passkeys/{passkey}', [WebAuthnController::class, 'destroy']);
     });
 });

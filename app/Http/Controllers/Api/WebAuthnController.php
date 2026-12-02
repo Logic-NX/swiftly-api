@@ -16,6 +16,8 @@ use Laravel\Passkeys\Support\WebAuthn;
 use Webauthn\PublicKeyCredential;
 use Webauthn\PublicKeyCredentialCreationOptions;
 use Webauthn\PublicKeyCredentialRequestOptions;
+use Laravel\Passkeys\Actions\DeletePasskey;
+use Laravel\Passkeys\Passkey;
 
 class WebAuthnController extends Controller
 {
@@ -26,6 +28,26 @@ class WebAuthnController extends Controller
             'count'   => $request->user()->passkeys()->count(),
         ]);
     }
+
+    public function index(Request $request)
+{
+    $passkeys = $request->user()->passkeys()
+        ->latest()
+        ->get(['id', 'name', 'created_at', 'last_used_at']);
+
+    return response()->json($passkeys);
+}
+
+public function destroy(Request $request, Passkey $passkey, DeletePasskey $deletePasskey)
+{
+    if ($passkey->user_id !== $request->user()->id) {
+        return response()->json(['error' => 'No autorizado.'], 403);
+    }
+
+    $deletePasskey($request->user(), $passkey);
+
+    return response()->json(['message' => 'Dispositivo biométrico eliminado.']);
+}
 
     public function registerOptions(Request $request, GenerateRegistrationOptions $generateOptions)
     {
