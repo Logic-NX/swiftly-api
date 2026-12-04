@@ -16,6 +16,7 @@ class User extends Authenticatable implements PasskeyUser
 
     protected $fillable = [
         'name',
+        'last_name',
         'email',
         'password',
         'company_id',
@@ -37,5 +38,15 @@ class User extends Authenticatable implements PasskeyUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function company()
+    {
+        return $this->belongsTo(Company::class);
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === 'super_admin';
     }
 }

@@ -15,6 +15,8 @@ use App\Http\Controllers\Api\WebAuthnController;
 use Illuminate\Session\Middleware\StartSession;
 use App\Http\Controllers\Api\ProfileController;
 use Illuminate\Http\Request;
+use App\Http\Controllers\Api\Master\MasterDashboardController;
+use App\Http\Controllers\Api\Master\CompanyController;
 
 // RUTAS PÚBLICAS (No requieren llave)
 Route::post('/login', [AuthController::class, 'login']);
@@ -57,4 +59,14 @@ Route::middleware([StartSession::class])->group(function () {
         Route::get('/webauthn/passkeys', [WebAuthnController::class, 'index']);
         Route::delete('/webauthn/passkeys/{passkey}', [WebAuthnController::class, 'destroy']);
     });
+
+    // --- CONSOLA MASTER (SUPER ADMIN / ROOT) ---
+Route::middleware(['auth:sanctum', 'super_admin'])->prefix('master')->group(function () {
+    Route::get('/dashboard', [MasterDashboardController::class, 'stats']);
+    Route::get('/companies', [CompanyController::class, 'index']);
+    Route::post('/companies', [CompanyController::class, 'store']);
+    Route::put('/companies/{company}', [CompanyController::class, 'update']);
+    Route::patch('/companies/{company}/toggle', [CompanyController::class, 'toggleStatus']);
+    Route::post('/companies/{company}/impersonate', [CompanyController::class, 'impersonate']);
+});
 });
